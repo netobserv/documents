@@ -1,5 +1,5 @@
-apiVersion: monitoring.openshift.io/v1
-kind: AlertingRule
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
 metadata:
   name: netobserv-syn-alerts
 spec:

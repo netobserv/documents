@@ -1,6 +1,6 @@
 # Deploying NetObserv with the Loki Operator
 
-This page provides a quick walk-through for setting up the Loki Operator with NetObserv. You can [find here more documentation](https://loki-operator.dev/docs/prologue/quickstart.md/) (or [there for OpenShift](https://docs.openshift.com/container-platform/4.11//logging/cluster-logging-loki.html)).
+This page provides a quick walk-through for setting up the Loki Operator with NetObserv. You can [find here more documentation](https://loki-operator.dev/docs/prologue/quickstart.md/).
 
 The Loki Operator integrates a [gateway](https://github.com/observatorium/api) that implements multi-tenancy & authentication with Loki for logging.
 
@@ -8,11 +8,7 @@ NetObserv requires to use a specific tenant for Loki, named `network`, which use
 
 ## Installing Loki Operator
 
-Install the Loki operator using Operator Hub. If using OpenShift, open the Console and navigate to Administrator view -> Operators -> OperatorHub.
-
-Search for `loki`. You should find `Loki Operator` in `Red Hat` catalog.
-
-Install the operator with the default configuration.
+Install the Loki operator, for instance using Operator Hub. You can use the default configuration.
 
 ## Hack script
 
@@ -60,14 +56,12 @@ kubectl create -n netobserv secret generic lokistack-dev-s3 \
 
 ## LokiStack
 
-Then create a `LokiStack` in `netobserv` namespace. When using OpenShift, navigate to:
-
-Administrator view -> Operators -> Installed Operators -> Loki Operator -> LokiStack -> Create LokiStack
+Then create a `LokiStack` in `netobserv` namespace.
 
 - Name it `loki` (any name is fine, but you need to adapt the URLs below accordingly)
 - Choose the size. While not suitable for production, `1x.demo` is OK for testing / demo (or `1x.extra-small` in operator 5.7). Note that very small clusters (e.g. 3 worker nodes) require `1x.demo`, see [troubleshooting](#troubleshooting) section below.
 - Set `Object Storage` -> `Secret` as noted above.
-- Set `Tenants Configuration` -> `Mode` to `openshift-network`.
+- Set `Tenants Configuration` -> `Mode` to `openshift-network` (this is a legacy name - it does not need to run on OpenShift).
 
 This will create `gateway`, `distributor`, `compactor`, `ingester`, `querier` and `query-frontend` components.
 
@@ -87,7 +81,7 @@ Once the Loki stack is up and running, you need to configure NetObserv to commun
 You then need to define `ClusterRoleBindings` for allowed users or groups, such as [this one](./examples/loki-stack/rolebinding-user-test.yaml) for a user named `test`. This can also be done from the CLI:
 
 ```bash
-oc adm policy add-cluster-role-to-user netobserv-loki-reader test
+kubectl create clusterrolebinding loki-reader-test --clusterrole=netobserv-loki-reader --user=test
 ```
 
 Cluster admins do not need this role binding.
@@ -95,14 +89,14 @@ Cluster admins do not need this role binding.
 ## Troubleshooting
 
 - Logs are by default `--log.level=warn`. 
-You can set `--log.level=debug` in `gateway.go` and `opa_openshift.go` to get more logs.
+You can set `--log.level=debug` in the gateway containers to get more logs.
 
 - AWS region not set for deploy-example-secret.sh
 If `aws configure get region` returns blank, the shell will fail. 
 You can force region using `aws configure --region us-east-1` for example.
 
 - Insufficient CPU or memory
-If your pods hang in `Pending` state, you should double check their status using `oc describe`
+If your pods hang in `Pending` state, you should double check their status using `kubectl describe`
 We recommand to use size: 1x.extra-small but this still requires a lot of resources. 
 You can decrease them in internal/manifests/internal/sizes.go and set `100m` for each CPUs and `256Mi` for each Memories
 
@@ -112,5 +106,5 @@ Check [ZeroSSL.com CA with acme.sh](./hack_dex.md#zerosslcom-ca-with-acmesh)
 - Running custom Loki query bypassing the gateway:
 
 ```bash
-oc exec -it netobserv-plugin-d894b4544-97tq2 -- curl --cert /var/loki-status-certs-user/tls.crt  --key /var/loki-status-certs-user/tls.key  --cacert /var/loki-status-certs-ca/service-ca.crt -k -H "X-Scope-OrgID: network"  https://loki-query-frontend-http:3100/loki/api/v1/label/DstK8S_Namespace/values
+kubectl exec -it netobserv-plugin-d894b4544-97tq2 -- curl --cert /var/loki-status-certs-user/tls.crt  --key /var/loki-status-certs-user/tls.key  --cacert /var/loki-status-certs-ca/service-ca.crt -k -H "X-Scope-OrgID: network"  https://loki-query-frontend-http:3100/loki/api/v1/label/DstK8S_Namespace/values
 ```

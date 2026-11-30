@@ -2,18 +2,20 @@
 
 For multi-tenancy, Loki needs either to be installed in LokiStack mode (with the Loki Operator), or to be disabled. Other Loki modes don't allow multi-tenant access.
 
+It needs also the Web Console to get a user Bearer token, which is then forwarded to the Loki Operator gateway. While this is implemented for the OpenShift console plugin, it won't work out of the box with the standalone web console, since there is no build-in access management.
+
 Refer to [loki_operator.md](./loki_operator.md) for installing Loki operator.
 
 ## Non-admin user access
 
 ```bash
 # For Loki
-oc adm policy add-cluster-role-to-user netobserv-loki-reader test
+kubectl create clusterrolebinding loki-reader-test --clusterrole=netobserv-loki-reader --user=test
 # For Prometheus
-oc adm policy add-role-to-user netobserv-metrics-reader test -n <namespace>
+kubectl create rolebinding metrics-reader-test --clusterrole=netobserv-metrics-reader --user=test -n <namespace>
 
 # For FlowCollectorSlices (not needed for project admins)
-oc adm policy add-role-to-user flowcollectorslices.flows.netobserv.io-v1alpha1-admin test -n <namespace>
+kubectl create rolebinding netobserv-flowcollectorslices-test --clusterrole=flowcollectorslices.flows.netobserv.io-v1alpha1-admin --user=test -n <namespace>
 ```
 
 ## Testing
@@ -30,5 +32,5 @@ Using the loki-operator 5.7 (or above) + FORWARD mode allows multi-tenancy, mean
   - E.g. `kubectl apply -f https://raw.githubusercontent.com/jotak/demo-mesh-arena/main/quickstart-naked.yml -n test`
 - In the admin perspective, a new "Observe" menu should have appeared, with "Network Traffic" as the only page. Go to Network Traffic.
 - You should see an error (403). It's expected: the user needs to have explicit permission to get flows.
-  - Apply the role binding: `oc adm policy add-cluster-role-to-user netobserv-loki-reader test`
+  - Apply the role binding: `kubectl create clusterrolebinding loki-reader-test --clusterrole=netobserv-loki-reader --user=test`
 - Refresh the flow logs: you should see traffic, limited to the allowed namespace.
