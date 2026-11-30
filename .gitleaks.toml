@@ -1,5 +1,0 @@
-[allowlist]
-  description = "Allowlist"
-  files = [
-    '''\.dex\.yaml$''',
-  ]

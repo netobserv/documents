@@ -14,7 +14,7 @@ Update [zero-click-loki/2-loki.yaml](./examples/zero-click-loki/2-loki.yaml) or 
 
 Then replace the related config using:
 ```bash
-oc replace --force -f config.yaml
+kubectl replace --force -f config.yaml
 ```
 
 The pod will restart automatically.
@@ -25,12 +25,12 @@ Update [loki-microservices/1-prerequisites/config.yaml](./examples/loki-microser
 
 Then replace the config using:
 ```bash
-oc replace --force -f config.yaml
+kubectl replace --force -f config.yaml
 ```
 
 Restart all pods of `loki` instance:
 ```bash
-oc delete pods --selector app.kubernetes.io/instance=loki -n netobserv
+kubectl delete pods --selector app.kubernetes.io/instance=loki -n netobserv
 ```
 
 ### Using Loki Operator
@@ -39,7 +39,7 @@ LokiStack needs to be configured as `Unmanaged` management state first to allow 
 
 Run the following command to get the `lokistack-config` configmap in `netobserv` namespace:
 ```bash
-oc get configmap lokistack-config -n netobserv -o yaml | yq '.binaryData | map_values(. | @base64d)' > binaryData.txt
+kubectl get configmap lokistack-config -n netobserv -o yaml | yq '.binaryData | map_values(. | @base64d)' > binaryData.txt
 ```
 
 Update the binaryData.txt file accordingly.
@@ -47,12 +47,12 @@ Update the binaryData.txt file accordingly.
 Then run the following command to update `lokistack-config` configmap in `netobserv` namespace using the updated file:
 ```bash
 BINARY_CONFIG=$(yq -o=json -I=0 'map_values(. | @base64)' binaryData.txt) && echo $BINARY_CONFIG
-oc patch configmap lokistack-config -n netobserv -p '{"binaryData":'$BINARY_CONFIG'}'
+kubectl patch configmap lokistack-config -n netobserv -p '{"binaryData":'$BINARY_CONFIG'}'
 ```
 
 Restart all pods of `lokistack` instance:
 ```bash
-oc delete pods --selector app.kubernetes.io/name=lokistack -n netobserv
+kubectl delete pods --selector app.kubernetes.io/name=lokistack -n netobserv
 ```
 
 ## Wide time range queries - too many outstanding requests

@@ -17,7 +17,7 @@ You have two options, either you use ACM policies to automate the install, or yo
 Note that this doesn't cover Loki installation, so in this mode Loki & Console plugin will be disabled. Of course it is possible to also automate Loki installation, by creating new policy objects. Feel free to contribute!
 
 ```bash
-oc apply -f ./examples/ACM/policies
+kubectl apply -f ./examples/ACM/policies
 ```
 
 Then on each cluster you want to include, add the label "netobserv=true" if you haven't already done so. It will enable the policies for it, triggering automated install. You can do it from the console under Infrastructure > Clusters > Edit labels (on each row / kebab menu).
@@ -43,9 +43,9 @@ On each cluster:
 cf steps at https://access.redhat.com/documentation/en-us/red_hat_advanced_cluster_management_for_kubernetes/2.8/html/observability/observing-environments-intro#enabling-observability :
 
 ```bash
-oc create namespace open-cluster-management-observability
-DOCKER_CONFIG_JSON=`oc extract secret/pull-secret -n openshift-config --to=-`
-oc create secret generic multiclusterhub-operator-pull-secret \
+kubectl create namespace open-cluster-management-observability
+DOCKER_CONFIG_JSON=`kubectl extract secret/pull-secret -n openshift-config --to=-`
+kubectl create secret generic multiclusterhub-operator-pull-secret \
     -n open-cluster-management-observability \
     --from-literal=.dockerconfigjson="$DOCKER_CONFIG_JSON" \
     --type=kubernetes.io/dockerconfigjson
@@ -55,21 +55,21 @@ Setup S3, Thanos Secret and ACM observability:
 
 ```bash
 ./examples/ACM/thanos-s3.sh yourname-thanos us-east-2
-oc apply -f examples/ACM/acm-observability.yaml
-oc get pods -n open-cluster-management-observability -w
-oc apply -f examples/ACM/netobserv-metrics.yaml 
+kubectl apply -f examples/ACM/acm-observability.yaml
+kubectl get pods -n open-cluster-management-observability -w
+kubectl apply -f examples/ACM/netobserv-metrics.yaml 
 ```
 
 To debug the above config, check logs here:
 
 ```bash
-oc logs -n open-cluster-management-addon-observability -l component=metrics-collector
+kubectl logs -n open-cluster-management-addon-observability -l component=metrics-collector
 ```
 
 Deploying dashboards:
 
 ```bash
-oc apply -f examples/ACM/dashboards
+kubectl apply -f examples/ACM/dashboards
 ```
 
 Metrics resolution = 5 minutes
