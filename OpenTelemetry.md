@@ -52,6 +52,6 @@ Check the re-exporting endpoint:
 kubectl exec -it otlp-collector-7cbc5679c9-2slkh -- curl localhost:8889/metrics
 
 # OUTPUT:
-netobserv_workload_ingress_bytes_total{DstSubnetLabel="",SrcSubnetLabel="",destination_k8s_kind="Pod",destination_k8s_namespace_name="openshift-service-ca-operator",destination_k8s_owner_kind="Deployment",destination_k8s_owner_name="service-ca-operator",job="netobserv-otlp",k8s_layer="infra",source_k8s_kind="Pod",source_k8s_namespace_name="openshift-monitoring",source_k8s_owner_kind="StatefulSet",source_k8s_owner_name="prometheus-k8s"} 4210
+netobserv_workload_ingress_bytes_total{DstSubnetLabel="",SrcSubnetLabel="",destination_k8s_kind="Pod",destination_k8s_namespace_name="service-ca-operator",destination_k8s_owner_kind="Deployment",destination_k8s_owner_name="service-ca-operator",job="netobserv-otlp",k8s_layer="infra",source_k8s_kind="Pod",source_k8s_namespace_name="monitoring",source_k8s_owner_kind="StatefulSet",source_k8s_owner_name="prometheus-k8s"} 4210
 # [...]
 ```
